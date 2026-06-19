@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Packergy Admin</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body { padding: 40px; background: #050607; color: #f4f7f8; }
+    .admin-shell { max-width: 900px; margin: 0 auto; }
+    .admin-shell h1 { margin-bottom: 16px; font-size: clamp(2.4rem, 3vw, 3.4rem); }
+    .admin-shell p { color: #9aa5af; line-height: 1.8; margin-bottom: 28px; }
+    .admin-actions { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 26px; }
+    .admin-actions a { display: inline-flex; align-items: center; justify-content: center; padding: 14px 20px; border-radius: 999px; background: rgba(51, 255, 141, 0.12); color: var(--accent); text-decoration: none; font-weight: 700; }
+    .admin-actions a:hover { background: rgba(51, 255, 141, 0.2); }
+    .admin-login { display: grid; gap: 16px; max-width: 420px; margin-bottom: 24px; }
+    .admin-login label { font-weight: 700; color: #f4f7f8; }
+    .admin-login input { width: 100%; padding: 14px 16px; border: 1px solid rgba(255,255,255,0.15); border-radius: 16px; background: rgba(255,255,255,0.04); color: #f4f7f8; }
+    .admin-login button { width: fit-content; padding: 14px 22px; border: none; border-radius: 999px; background: rgba(51,255,141,0.95); color: #050607; font-weight: 700; cursor: pointer; }
+    .admin-login button:hover { transform: translateY(-1px); }
+    .admin-empty { padding: 40px 24px; color: #9aa5af; background: rgba(255,255,255,0.03); border-radius: 20px; }
+    .warning { margin-top: 24px; color: #d1d9e3; }
+  </style>
+</head>
+<body>
+  <main class="admin-shell">
+    <h1>Packergy Admin Access</h1>
+    <p>This page is protected by a password. Only authorized administrators can view stored submissions.</p>
+    <div class="admin-actions">
+      <a href="/admin">Open live admin dashboard</a>
+      <a href="thank-you.html">Open thank-you preview</a>
+    </div>
+    <div class="admin-login">
+      <label for="admin-password">Admin password</label>
+      <input id="admin-password" type="password" placeholder="Enter admin password" />
+      <button id="admin-submit">Unlock submissions</button>
+    </div>
+    <div id="admin-content"></div>
+    <p class="warning">Without the correct password, submissions remain hidden from regular visitors.</p>
+  </main>
+  <script>
+    const contentContainer = document.getElementById('admin-content');
+    const submitButton = document.getElementById('admin-submit');
+    const passwordInput = document.getElementById('admin-password');
+    const ADMIN_PASSWORD = 'PackergySecure2026';
+
+    function renderSubmissions() {
+      const submissions = JSON.parse(window.localStorage.getItem('packergySubmissions') || '[]');
+      if (!submissions.length) {
+        contentContainer.innerHTML = '<div class="admin-empty">No local submissions yet. Submit the contact form to generate entries.</div>';
+        return;
+      }
+      contentContainer.innerHTML = `
+        <table class="admin-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Subject</th>
+              <th>Message</th>
+              <th>Submitted</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${submissions.map(item => `
+              <tr>
+                <td>${item.name}</td>
+                <td>${item.email}</td>
+                <td>${item.subject}</td>
+                <td>${item.message}</td>
+                <td>${new Date(item.submittedAt).toLocaleString()}</td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    submitButton.addEventListener('click', () => {
+      const value = passwordInput.value.trim();
+      if (value === ADMIN_PASSWORD) {
+        document.querySelector('.admin-login').style.display = 'none';
+        renderSubmissions();
+      } else {
+        alert('Invalid password. Admin access denied.');
+        passwordInput.value = '';
+        passwordInput.focus();
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "packergy-landing",
+  "version": "1.0.0",
+  "description": "Packergy landing page with form backend and admin dashboard",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  }
+}
